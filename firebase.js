@@ -1,5 +1,7 @@
 const admin = require("firebase-admin");
-const serviceAccount = require("./serviceAccountKey.json");
+
+// A chave secreta vem das variáveis do Railway
+const serviceAccount = JSON.parse(process.env.FIREBASE_KEY);
 
 admin.initializeApp({
   credential: admin.credential.cert(serviceAccount),
@@ -7,4 +9,5 @@ admin.initializeApp({
 });
 
 const db = admin.database();
+
 module.exports = db;
