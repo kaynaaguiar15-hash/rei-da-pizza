@@ -6,33 +6,16 @@ const db = require("./firebase");
 const app = express();
 app.use(bodyParser.json());
 
-// -------------------------------------------------------
-// 🟢 ROTA RAIZ (para testar se a API está funcionando)
-// -------------------------------------------------------
+// ROTA PRINCIPAL (para testar no Railway)
 app.get("/", (req, res) => {
-  res.send("API do Rei da Pizza funcionando! 🍕🔥");
+  res.send("API do Rei da Pizza funcionando no Railway! 🍕🚀");
 });
 
-// -------------------------------------------------------
-// 🟢 WEBHOOK DO WHATSAPP
-// Aqui o WhatsApp vai enviar TODAS as mensagens recebidas
-// -------------------------------------------------------
-app.post("/webhook-whatsapp", async (req, res) => {
+// WEBHOOK
+app.post("/webhook", async (req, res) => {
   const mensagem = req.body;
 
-  console.log("📩 Mensagem recebida do WhatsApp:");
-  console.log(JSON.stringify(mensagem, null, 2));
-
-  // Exemplo de estrutura esperada:
-  // {
-  //   nome: "...",
-  //   telefone: "...",
-  //   sabores: [...],
-  //   bebida: "...",
-  //   bairro: "...",
-  //   pagamento: "Pix",
-  //   total: 80
-  // }
+  console.log("📩 Mensagem recebida:", mensagem);
 
   const pedido = {
     nome: mensagem.nome || "Desconhecido",
@@ -46,25 +29,22 @@ app.post("/webhook-whatsapp", async (req, res) => {
     taxaEntrega: mensagem.taxaEntrega || 0,
     formaPagamento: mensagem.pagamento || "Pix",
     total: mensagem.total || 0,
-    origem: mensagem.origem || "WhatsApp",
+    origem: mensagem.origem || "orgânica",
     dataHora: new Date().toISOString()
   };
 
   try {
     const novoPedidoRef = db.ref("pedidos").push();
     await novoPedidoRef.set(pedido);
-
-    console.log("✅ Pedido salvo com sucesso!");
-    res.sendStatus(200);
+    console.log("✅ Pedido salvo com sucesso");
+    res.status(200).send("Pedido recebido com sucesso!");
   } catch (error) {
     console.error("❌ Erro ao salvar pedido:", error);
-    res.sendStatus(500);
+    res.status(500).send("Erro ao salvar o pedido");
   }
 });
 
-// -------------------------------------------------------
-// 🟢 ROTA PARA CRIAR PEDIDO VIA API (teste com CURL)
-// -------------------------------------------------------
+// ROTA /criar-pedido
 app.post("/criar-pedido", async (req, res) => {
   const p = req.body;
 
@@ -90,9 +70,7 @@ app.post("/criar-pedido", async (req, res) => {
   }
 });
 
-// -------------------------------------------------------
-// 🟢 INICIAR SERVIDOR
-// -------------------------------------------------------
+// PORTA DO RAILWAY
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`🚀 Servidor rodando na porta ${PORT}`);

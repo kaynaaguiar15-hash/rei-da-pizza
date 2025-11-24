@@ -1,13 +1,43 @@
 const admin = require("firebase-admin");
 
-// A chave secreta vem das variáveis do Railway
-const serviceAccount = JSON.parse(process.env.FIREBASE_KEY);
+// =====================================
+// 1. CARREGAR A VARIÁVEL DO RAILWAY
+// =====================================
+let rawKey = process.env.FIREBASE_KEY;
 
-admin.initializeApp({
-  credential: admin.credential.cert(serviceAccount),
-  databaseURL: "https://rei-da-pizza-whatsapp-default-rtdb.firebaseio.com"
-});
+if (!rawKey) {
+  console.error("❌ ERRO: Variável FIREBASE_KEY não encontrada no Railway!");
+  process.exit(1); // para tudo, firebase sem chave não funciona
+}
 
-const db = admin.database();
+let serviceAccount;
 
-module.exports = db;
+try {
+  // Ajusta quebras de linha para a private_key
+  rawKey = rawKey.replace(/\\n/g, "\n");
+
+  // Faz o parse do JSON
+  serviceAccount = JSON.parse(rawKey);
+} catch (e) {
+  console.error("❌ ERRO AO PARSEAR FIREBASE_KEY:");
+  console.error(e.message);
+  process.exit(1);
+}
+
+// =====================================
+// 2. INICIALIZAR FIREBASE
+// =====================================
+try {
+  admin.initializeApp({
+    credential: admin.credential.cert(serviceAccount),
+    databaseURL: "https://rei-da-pizza-whatsapp-default-rtdb.firebaseio.com"
+  });
+
+  console.log("🔥 Firebase conectado com sucesso!");
+} catch (e) {
+  console.error("❌ ERRO AO INICIALIZAR FIREBASE:");
+  console.error(e.message);
+  process.exit(1);
+}
+
+module.exports = admin.database();
